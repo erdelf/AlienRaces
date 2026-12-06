@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HAR_XenophobeVsXenophile.stages.0.label>ксенофоб проти ксенофіла</HAR_XenophobeVsXenophile.stages.0.label>
+  <HAR_XenophobiaVsAlien.stages.0.label>ксенофіл любить інші раси</HAR_XenophobiaVsAlien.stages.0.label>
+  <HAR_XenophobiaVsAlien.stages.0.description>ксенофіл любить інші раси</HAR_XenophobiaVsAlien.stages.0.description>
+  <HAR_XenophobiaVsAlien.stages.1.label>ксенофоб ненавидить інші раси</HAR_XenophobiaVsAlien.stages.1.label>
+  <HAR_XenophobiaVsAlien.stages.1.description>ксенофоб ненавидить інші раси</HAR_XenophobiaVsAlien.stages.1.description>
+  <HAR_AlienVsXenophobia.stages.0.label>ксенофіл любить мою расу</HAR_AlienVsXenophobia.stages.0.label>
+  <HAR_AlienVsXenophobia.stages.1.label>ксенофоб ненавидить мою расу</HAR_AlienVsXenophobia.stages.1.label>
+</LanguageData>

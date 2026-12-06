@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HAR_Xenophobia.degreeDatas.0.label>ксенофоб</HAR_Xenophobia.degreeDatas.0.label>
+  <HAR_Xenophobia.degreeDatas.0.description>[PAWN_nameDef] ненавидить інші раси й не довіряє їм. Вони для [PAWN_objective] трохи кращі за тварин.</HAR_Xenophobia.degreeDatas.0.description>
+  <HAR_Xenophobia.degreeDatas.1.label>ксенофіл</HAR_Xenophobia.degreeDatas.1.label>
+  <HAR_Xenophobia.degreeDatas.1.description>[PAWN_nameDef] вважає інші раси екзотичними й цікавими, залюбки познайомиться ближче й не проти стосунків.</HAR_Xenophobia.degreeDatas.1.description>
+</LanguageData>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HAR.CharacterFeatures>Риси персонажа</HAR.CharacterFeatures>
+  <HAR.RaceFeatures>Расові риси</HAR.RaceFeatures>
+  <HAR.BodyAddons>Додатки тіла</HAR.BodyAddons>
+  <HAR.MatchSkinColor>Колір як у шкіри</HAR.MatchSkinColor>
+  <HAR.Colors>Кольори</HAR.Colors>
+  <HAR.LinkedFrom>Пов'язано з:</HAR.LinkedFrom>
+  <HAR.LinkedTo>Пов'язано до:</HAR.LinkedTo>
+  <HAR.LinkText>~{0}: {1}</HAR.LinkText>
+  <HAR.FirstColor>перший колір</HAR.FirstColor>
+  <HAR.SecondColor>другий колір</HAR.SecondColor>
+  <HAR.NoAddonsForList>Немає додатків для налаштування</HAR.NoAddonsForList>
+  <HAR.NoColorsForList>Немає кольорів для налаштування</HAR.NoColorsForList>
+  <HAR.RandomizeColors>Випадково</HAR.RandomizeColors>
+  <HAR.HairOneInfo>Цей колір визначається звичайним кольором волосся. Змініть колір волосся колоніста, щоб змінити його.</HAR.HairOneInfo>
+  <HAR.StartingRace>Обмеження раси: {0}</HAR.StartingRace>
+  <HAR.StartingRaceDescription>Обмежити випадковий вибір певною расою.</HAR.StartingRaceDescription>
+  <HAR.ReproductionNotAllowed>{genderOne} {raceOne} не може мати потомства з {genderTwo} {raceTwo}</HAR.ReproductionNotAllowed>
+  <HAR.Options.TextureLoadingLogs_Label>Показувати журнал завантаження текстур</HAR.Options.TextureLoadingLogs_Label>
+  <HAR.Options.TextureLoadingLogs_Tooltip>Увімк.: журнал завантаження текстур показується при запуску.\nВимк.: журнал приховано.\nПримітка: для налагодження й розробки модів рас.</HAR.Options.TextureLoadingLogs_Tooltip>
+  <HAR.Options.RandomizeStartingPawns_Label>Повністю перекидати початкових персонажів</HAR.Options.RandomizeStartingPawns_Label>
+  <HAR.Options.RandomizeStartingPawns_Tooltip>Увімк.: випадковий вибір повністю змінює початкового персонажа.\nВимк.: налаштування лишаються, змінюються лише деталі.</HAR.Options.RandomizeStartingPawns_Tooltip>
+  <HAR.StartingHumanlikesScenPart.Label>Початок з людиноподібними</HAR.StartingHumanlikesScenPart.Label>
+</LanguageData>
