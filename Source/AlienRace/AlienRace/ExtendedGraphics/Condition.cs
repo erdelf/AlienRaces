@@ -77,6 +77,8 @@ public class ConditionBodyPart : Condition
     public new const string XmlNameParseKey = "BodyPart";
 
     public BodyPartDef bodyPart;
+
+    [NoTranslate]
     public string      bodyPartLabel;
     public bool        drawWithoutPart = false;
 
@@ -137,6 +139,8 @@ public class ConditionApparel : Condition
     public new const string XmlNameParseKey = "Apparel";
 
     public List<BodyPartGroupDef> hiddenUnderApparelFor = [];
+
+    [NoTranslate]
     public List<string>           hiddenUnderApparelTag = [];
 
     public override bool Satisfied(ExtendedGraphicsPawnWrapper pawn, ref ResolveData data)
