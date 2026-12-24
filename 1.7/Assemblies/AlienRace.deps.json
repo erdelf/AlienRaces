@@ -18,7 +18,8 @@
         "runtime": {
           "lib/net9.0/0Harmony.dll": {
             "assemblyVersion": "2.3.6.0",
-            "fileVersion": "2.3.6.0"
+            "fileVersion": "2.3.6.0",
+            "localPath": "0Harmony.dll"
           }
         }
       }
