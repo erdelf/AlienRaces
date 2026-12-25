@@ -346,6 +346,13 @@ namespace AlienRace
                           transpiler: new HarmonyMethod(patchType, nameof(JobDriverLovinFinishTranspiler)));
             harmony.Patch(AccessTools.PropertyGetter(typeof(Pawn_IdeoTracker), "CertaintyChangeFactor"), transpiler: new HarmonyMethod(patchType, nameof(IdeoCertaintyChangeFactorTranspiler)));
 
+            HarmonyMethod mutantCheckMethod = new(patchType, nameof(MutantCheckPrefix));
+            harmony.Patch(AccessTools.Method(typeof(MutantUtility), nameof(MutantUtility.SetPawnAsMutantInstantly)), prefix: mutantCheckMethod);
+            harmony.Patch(AccessTools.Method(typeof(MutantUtility), nameof(MutantUtility.SetFreshPawnAsMutant)), prefix: mutantCheckMethod);
+            harmony.Patch(AccessTools.Constructor(typeof(Pawn_MutantTracker), [typeof(Pawn), typeof(MutantDef), typeof(RotStage)]), prefix: new HarmonyMethod(patchType, nameof(MutantTrackerConstructorPrefix)));
+            harmony.Patch(AccessTools.Method(typeof(MutantUtility), nameof(MutantUtility.ResurrectAsShambler)), prefix: new HarmonyMethod(patchType, nameof(ResurrectAsShamblerPrefix)));
+            harmony.Patch(AccessTools.Method(typeof(MutantUtility), nameof(MutantUtility.CanResurrectAsShambler)), postfix: new HarmonyMethod(patchType, nameof(CanResurrectAsShamblerPostfix)));
+
             AlienRenderTreePatches.HarmonyInit(harmony);
 
             foreach (ThingDef_AlienRace ar in DefDatabase<ThingDef_AlienRace>.AllDefsListForReading)
@@ -412,6 +419,18 @@ namespace AlienRace
 
             AlienRaceMod.settings.UpdateSettings();
         }
+
+        public static void CanResurrectAsShamblerPostfix(Corpse corpse, ref bool __result) => 
+            __result &= RaceRestrictionSettings.CanTurn(MutantDefOf.Shambler, corpse.InnerPawn.def);
+
+        public static bool ResurrectAsShamblerPrefix(Pawn pawn) => 
+            RaceRestrictionSettings.CanTurn(MutantDefOf.Shambler, pawn.def);
+
+        public static bool MutantTrackerConstructorPrefix(Pawn pawn, MutantDef def) =>
+            RaceRestrictionSettings.CanTurn(def, pawn.def);
+
+        public static bool MutantCheckPrefix(Pawn pawn, MutantDef mutant) => 
+            RaceRestrictionSettings.CanTurn(mutant, pawn.def);
 
         public static IEnumerable<CodeInstruction> IdeoCertaintyChangeFactorTranspiler(IEnumerable<CodeInstruction> instructions)
         {
