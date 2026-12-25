@@ -261,6 +261,12 @@ namespace AlienRace
                 this.alienRace.raceRestriction.whiteReproductionList.Add(thingDef);
             }
 
+            foreach (MutantDef mutantDef in this.alienRace.raceRestriction.mutantList)
+            {
+                RaceRestrictionSettings.mutantRestricted.Add(mutantDef);
+                this.alienRace.raceRestriction.whiteMutantList.Add(mutantDef);
+            }
+
             if (this.race.hasCorpse && this.alienRace.generalSettings.corpseCategory != ThingCategoryDefOf.CorpsesHumanlike)
             {
                 ThingCategoryDefOf.CorpsesHumanlike.childThingDefs.Remove(this.race.corpseDef);
@@ -1117,6 +1123,25 @@ namespace AlienRace
                 result = raceRestriction?.whiteReproductionList.Contains(partnerRace)                              ?? false;
 
             return result && !(raceRestriction?.blackReproductionList.Contains(partnerRace) ?? false);
+        }
+
+
+        public bool            onlyTurnInRaceRestrictedMutants = false;
+        public List<MutantDef> mutantList                      = [];
+        public List<MutantDef> whiteMutantList                 = [];
+        public List<MutantDef> blackMutantList                 = [];
+
+        public static HashSet<MutantDef> mutantRestricted = [];
+
+        public static bool CanTurn(MutantDef pet, ThingDef race)
+        {
+            RaceRestrictionSettings raceRestriction = (race as ThingDef_AlienRace)?.alienRace.raceRestriction;
+            bool                    result          = true;
+
+            if (mutantRestricted.Contains(pet) || (raceRestriction?.onlyTurnInRaceRestrictedMutants ?? false))
+                result = raceRestriction?.whiteMutantList.Contains(pet)                        ?? false;
+
+            return result && !(raceRestriction?.blackMutantList.Contains(pet) ?? false);
         }
     }
 
