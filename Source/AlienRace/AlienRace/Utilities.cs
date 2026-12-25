@@ -385,5 +385,11 @@
             AccessTools.StaticFieldRefAccess<Dictionary<Type, Func<XmlNode, object>>>(AccessTools.Field(typeof(DirectXmlToObject), "listFromXmlMethods"));
 
         public static readonly AccessTools.FieldRef<PawnRenderTree, PawnDrawParms> oldDrawParms = AccessTools.FieldRefAccess<PawnDrawParms>(typeof(PawnRenderTree), "oldParms");
+
+        public delegate bool IsBioUsableDelegate(PawnBio bio, BackstoryCategoryFilter categoryFilter, PawnKindDef kind, Gender gender, string requiredLastName);
+        public static readonly IsBioUsableDelegate isBioUsable = AccessTools.MethodDelegate<IsBioUsableDelegate>(AccessTools.Method(typeof(PawnBioAndNameGenerator), "IsBioUseable"));
+
+        public delegate float PawnBioToFloat(PawnBio bio);
+        public static readonly PawnBioToFloat bioSelectionWeight = AccessTools.MethodDelegate<PawnBioToFloat>(AccessTools.Method(typeof(PawnBioAndNameGenerator), "BioSelectionWeight"));
     }
 }

@@ -3881,14 +3881,10 @@ namespace AlienRace
                     bcf = categories.RandomElement();
                 categories.Remove(bcf);
 
-                if (SolidBioDatabase.allBios.Where(predicate: pb =>
+                if (SolidBioDatabase.allBios.Where(pb =>
                       (((kind.race as ThingDef_AlienRace)?.alienRace.generalSettings.allowHumanBios ?? true) && (kind.GetModExtension<Info>()?.allowHumanBios ?? true) ||
                        (DefDatabase<PawnBioDef>.AllDefs.FirstOrDefault(predicate: pbd => pb.name.ConfusinglySimilarTo(pbd.name))?.validRaces.Contains(kind.race) ?? false)) &&
-                      pb.gender.IsGenderApplicable(gender)                                                                                                                  &&
-                      (requiredLastName.NullOrEmpty() || pb.name.Last == requiredLastName)                                                                                  &&
-                      (!kind.factionLeader            || pb.pirateKing)                                                                                                     &&
-                      bcf.Matches(pb.adulthood)                                                                                                                             &&
-                      !pb.name.UsedThisGame).TryRandomElement(out PawnBio bio))
+                      CachedData.isBioUsable(pb, bcf, kind, gender, requiredLastName)).TryRandomElementByWeight(bioW => CachedData.bioSelectionWeight(bioW), out PawnBio bio))
                 {
                     result       = bio;
                     bioReference = DefDatabase<PawnBioDef>.AllDefs.FirstOrDefault(predicate: pbd => bio.name.ConfusinglySimilarTo(pbd.name));
@@ -3897,15 +3893,13 @@ namespace AlienRace
                 }
             }
 
-            result   = null;
-            __result = false;
+            bioReference = null;
+            result       = null;
+            __result     = false;
         }
 
         public static void GenerateTraitsPostfix(Pawn pawn, PawnGenerationRequest request)
         {
-            if (!request.AllowedDevelopmentalStages.Newborn() && request.CanGeneratePawnRelations)
-                CachedData.generatePawnsRelations(pawn, ref request);
-
             if (pawn.def is ThingDef_AlienRace alienProps)
             {
                 List<AlienChanceEntry<TraitWithDegree>> alienTraits = [];
