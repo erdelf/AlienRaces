@@ -862,16 +862,12 @@
                 if (!this.ColorChannels.ContainsKey(channel))
                     this.ColorChannels.Add(channel, new ExposableValueTuple<Color, Color>(Color.clear, Color.clear));
 
-                Log.Message($"Overwriting color channel: {channel}. current values: {this.ColorChannels[channel].first}, {this.ColorChannels[channel].second} | with first: {first}, second: {second}");
-
                 if (first.HasValue)
                     this.ColorChannels[channel].first = first.Value;
                 if (second.HasValue)
                     this.ColorChannels[channel].second = second.Value;
 
-                Log.Message($"Color channel overwritten: {channel}. New values: {this.ColorChannels[channel].first}, {this.ColorChannels[channel].second}");
                 this.RegenerateColorChannelLink(channel);
-                Log.Message($"Color channel overwritten: {channel}. New values: {this.ColorChannels[channel].first}, {this.ColorChannels[channel].second}");
             }
 
             public static void CopyAlienData(Pawn original, Pawn clone)
