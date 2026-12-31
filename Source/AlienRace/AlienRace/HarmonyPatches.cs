@@ -1564,14 +1564,22 @@ namespace AlienRace
 
         public static IEnumerable<CodeInstruction> NotifyGenesChangedTranspiler(IEnumerable<CodeInstruction> instructions)
         {
-            MethodInfo allDefsInfo = AccessTools.PropertyGetter(typeof(DefDatabase<HeadTypeDef>), nameof(DefDatabase<HeadTypeDef>.AllDefs));
-            
-            foreach (CodeInstruction instruction in instructions)
+            MethodInfo allDefsInfo   = AccessTools.PropertyGetter(typeof(DefDatabase<HeadTypeDef>), nameof(DefDatabase<HeadTypeDef>.AllDefs));
+            MethodInfo dirtyGraphics = AccessTools.Method(typeof(PawnRenderer), nameof(PawnRenderer.SetAllGraphicsDirty));
+
+            List<CodeInstruction> instructionList = instructions.ToList();
+            for (int i = 0; i < instructionList.Count; i++)
             {
+                CodeInstruction instruction = instructionList[i];
                 if (instruction.opcode == OpCodes.Stloc_1)
                 {
                     yield return new CodeInstruction(OpCodes.Pop);
                     yield return new CodeInstruction(OpCodes.Ldc_I4_1);
+                }
+                else if (i < instructionList.Count - 2 && instructionList[i + 2].Calls(dirtyGraphics))
+                {
+                    yield return new CodeInstruction(OpCodes.Dup);
+                    yield return CodeInstruction.Call(patchType, nameof(RegenSkinBaseColor));
                 }
 
                 yield return instruction;
@@ -1582,6 +1590,24 @@ namespace AlienRace
                     yield return CodeInstruction.Call(patchType, nameof(HeadTypeFilter));
                 }
             }
+        }
+
+        public static void RegenSkinBaseColor(Pawn pawn)
+        {
+            if (pawn.def is not ThingDef_AlienRace alienProps)
+                return;
+
+            AlienPartGenerator.AlienComp alienComp = pawn.GetComp<AlienPartGenerator.AlienComp>();
+            if (alienComp == null)
+                return;
+
+            if (alienProps.alienRace.raceRestriction.blackEndoCategories.Contains(EndogeneCategory.Melanin)) 
+                return;
+            return;
+
+            if (CachedData.skinColorBase(pawn.story).GetValueOrDefault(Color.clear) != Color.clear)
+                alienComp.OverwriteColorChannel("skinBase", pawn.story.SkinColorBase);
+            alienComp.OverwriteColorChannel("skin", pawn.story.SkinColor);
         }
 
         public static void TryGenerateNewPawnInternalPrefix(ref PawnGenerationRequest request)
@@ -3705,9 +3731,6 @@ namespace AlienRace
             {
                 if (pawn.story.HairColor == Color.white)
                     pawn.story.HairColor = Color.clear;
-
-                AlienPartGenerator.AlienComp alienComp = pawn.GetComp<AlienPartGenerator.AlienComp>();
-                pawn.story.SkinColorBase = alienComp.GetChannel(channel: "skin").first;
             }
         }
 
@@ -3717,10 +3740,12 @@ namespace AlienRace
             {
                 AlienPartGenerator.AlienComp alienComp = pawn.GetComp<AlienPartGenerator.AlienComp>();
                 //Genes did some nonsense, so actual assignment here
+                
+                pawn.story.SkinColorBase = alienComp.GetChannel("skin").first;
 
-                if(pawn.story.HairColor == Color.clear)
-                    pawn.story.HairColor = alienComp.GetChannel(channel: "hair").first;
-                else if (alienComp.GetChannel(channel: "hair").first == Color.clear)
+                if (pawn.story.HairColor == Color.clear)
+                    pawn.story.HairColor = alienComp.GetChannel("hair").first;
+                else if (alienComp.GetChannel("hair").first == Color.clear)
                     alienComp.OverwriteColorChannel("hair", pawn.story.HairColor);
             }
         }
@@ -3892,7 +3917,7 @@ namespace AlienRace
                     return;
                 }
             }
-
+ 
             bioReference = null;
             result       = null;
             __result     = false;

@@ -87,7 +87,7 @@
 
             AlienComp alienComp = alien.TryGetComp<AlienComp>();
             
-            ExposableValueTuple<Color, Color> skinColors = alienComp.GetChannel(channel: "skin");
+            ExposableValueTuple<Color, Color> skinColors = alienComp.GetChannel(alien.story.SkinColorOverriden ? "skinOverride" : "skin");
             return first ? skinColors.first : skinColors.second;
         }
 
@@ -598,7 +598,7 @@
             {
                 get
                 {
-                    if (this.colorChannels == null || !this.colorChannels.Any())
+                    if (this.colorChannels == null || this.colorChannels.Count == 0)
                     {
                         AlienPartGenerator apg = this.AlienProps.alienRace.generalSettings.alienPartGenerator;
 
@@ -614,6 +614,7 @@
                         {
                             this.colorChannels.Add("skin",     new ExposableValueTuple<Color, Color>(Color.clear, Color.clear));
                             this.colorChannels.Add("skinBase", new ExposableValueTuple<Color, Color>(Color.clear, Color.clear));
+                            this.colorChannels.Add("skinOverride", new ExposableValueTuple<Color, Color>(Color.clear, Color.clear));
                         }
 
 
@@ -632,7 +633,7 @@
                         try
                         {
                             if (!this.AlienProps.alienRace.raceRestriction.blackEndoCategories.Contains(EndogeneCategory.Melanin))
-                                if (this.Pawn.story.SkinColorBase != Color.clear)
+                                if (CachedData.skinColorBase(this.Pawn.story).GetValueOrDefault(Color.clear) != Color.clear)
                                     this.OverwriteColorChannel("skin", this.Pawn.story.SkinColorBase);
                         }
                         catch (InvalidOperationException)
@@ -644,6 +645,7 @@
                         this.OverwriteColorChannel("skinBase", skinColors.first, skinColors.second);
                         this.Pawn.story.SkinColorBase = skinColors.first;
 
+                        this.OverwriteColorChannel("skinOverride", this.Pawn.story.skinColorOverride ?? Color.clear);
 
                         if (this.colorChannels["hair"].first == Color.clear)
                             this.OverwriteColorChannel("hair", this.Pawn.story.HairColor);
@@ -860,12 +862,16 @@
                 if (!this.ColorChannels.ContainsKey(channel))
                     this.ColorChannels.Add(channel, new ExposableValueTuple<Color, Color>(Color.clear, Color.clear));
 
+                Log.Message($"Overwriting color channel: {channel}. current values: {this.ColorChannels[channel].first}, {this.ColorChannels[channel].second} | with first: {first}, second: {second}");
+
                 if (first.HasValue)
                     this.ColorChannels[channel].first = first.Value;
                 if (second.HasValue)
                     this.ColorChannels[channel].second = second.Value;
 
+                Log.Message($"Color channel overwritten: {channel}. New values: {this.ColorChannels[channel].first}, {this.ColorChannels[channel].second}");
                 this.RegenerateColorChannelLink(channel);
+                Log.Message($"Color channel overwritten: {channel}. New values: {this.ColorChannels[channel].first}, {this.ColorChannels[channel].second}");
             }
 
             public static void CopyAlienData(Pawn original, Pawn clone)
@@ -1088,7 +1094,10 @@
                     return;
 
                 this.OverwriteColorChannel("hair",     this.Pawn.story.HairColor);
-                this.OverwriteColorChannel("skin",     this.Pawn.story.SkinColor);
+                this.OverwriteColorChannel(this.Pawn.story.SkinColorOverriden ? "skinOverride" : "skin", this.Pawn.story.SkinColor);
+                if(!this.Pawn.story.SkinColorOverriden) 
+                    this.OverwriteColorChannel("skinOverride", Color.clear);
+
                 this.OverwriteColorChannel("skinBase", this.Pawn.story.SkinColorBase);
                 this.OverwriteColorChannel("favorite", this.Pawn.story.favoriteColor?.color);
                 this.OverwriteColorChannel("favorite", second: this.ColorChannels["favorite"].second != Color.clear ? null : this.Pawn.story.favoriteColor?.color);
@@ -1105,16 +1114,15 @@
                 LongEventHandler.QueueLongEvent(() => ReresolveGraphic(this.Pawn), $"Regenerate {this.Pawn.NameFullColored}", false, null);
             }
 
+            public static void RegenerateColorChannels(Pawn pawn) => 
+                pawn.TryGetComp<AlienComp>()?.colorChannels = null;
+
             [DebugAction(category: "AlienRace", name: "Regenerate all colorchannels", allowedGameStates = AllowedGameStates.PlayingOnMap)]
             // ReSharper disable once UnusedMember.Local
-            private static void RegenerateColorchannels()
+            private static void RegenerateColorChannels()
             {
                 foreach (Pawn pawn in Find.CurrentMap.mapPawns.AllPawns)
-                {
-                    AlienComp comp = pawn.TryGetComp<AlienComp>();
-                    if (comp != null)
-                        comp.colorChannels = null;
-                }
+                    RegenerateColorChannels(pawn);
             }
 
             [DebugAction("AlienRace", name: "Reresolve graphics", actionType = DebugActionType.ToolMapForPawns)]
